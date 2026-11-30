@@ -3,17 +3,143 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recreación · Inicio</title>
+    <meta
+      name="description"
+      content="Ávila Factura: sistema de facturación para pymes con numeración correlativa, IVA por línea, IGTF en divisas y multimoneda US$/Bs."
+    />
+    <title>Ávila Factura · Inicio y Panel Financiero</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f5132'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='14'%3EAF%3C/text%3E%3C/svg%3E" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <header>
-      <!-- Tu marca, no la del sitio original -->
+    <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+    <header class="site-header">
+      <div class="topbar">
+        <a class="brand" href="./index.html" aria-label="Ávila Factura, ir al inicio">
+          <span class="brand-mark" aria-hidden="true">AF</span>
+          <span class="brand-text">
+            <b>Ávila Factura</b>
+            <small>Comercializadora Ávila Norte, C.A.</small>
+          </span>
+        </a>
+
+        <nav class="main-nav" aria-label="Navegación principal">
+          <a href="./index.html" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="8" height="9" rx="2" />
+              <rect x="13" y="3" width="8" height="5" rx="2" />
+              <rect x="13" y="10" width="8" height="11" rx="2" />
+              <rect x="3" y="14" width="8" height="7" rx="2" />
+            </svg>
+            <span>Inicio</span>
+          </a>
+          <a href="./listado.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 3h9l4 4v14l-3-2-3 2-3-2-3 2-3-2V5a2 2 0 0 1 2-2z" />
+              <path d="M8 10h8M8 14h6" />
+            </svg>
+            <span>Facturas</span>
+          </a>
+          <a href="./detalle.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Emitir / Detalle</span>
+          </a>
+        </nav>
+
+        <a class="btn btn-sm" href="./detalle.html?id=nueva">+ Nueva factura</a>
+      </div>
     </header>
-    <main>
-      <!-- Pantalla 1 de 3 -->
+
+    <main id="contenido">
+      <section class="hero-band" aria-labelledby="hero-title">
+        <div>
+          <span class="eyebrow">Facturación fiscal para pymes</span>
+          <h1 id="hero-title">Factura en menos de un minuto, con cada correlativo en orden.</h1>
+          <p class="subtitle">
+            Calcula automáticamente alícuotas de <strong>IVA por línea</strong> (16 %, 8 % y exento),
+            <strong>IGTF (3 %)</strong> para cobros en divisas y equivalencia en <strong>Bs.</strong> a la tasa del día,
+            con vista previa A4 lista para imprimir.
+          </p>
+          <div class="hero-actions">
+            <a class="btn" href="./detalle.html?id=nueva">Emitir nueva factura</a>
+            <a class="btn btn-secondary" href="./listado.html">Ver libro y facturas</a>
+          </div>
+          <div class="tax-badges" aria-label="Características tributarias soportadas">
+            <span class="chip chip-strong">N.° correlativo sin saltos</span>
+            <span class="chip">IVA 16 % · 8 % · Exento</span>
+            <span class="chip">IGTF 3 % divisas</span>
+            <span class="chip">US$ ⇄ Bs.</span>
+          </div>
+        </div>
+
+        <div aria-label="Vista previa de comprobante emitido">
+          <div class="paper-a4" id="hero-invoice-preview"></div>
+        </div>
+      </section>
+
+      <section id="home-dashboard" aria-labelledby="panel-title">
+        <div class="page-head">
+          <div>
+            <h2 id="panel-title">Resumen financiero en tiempo real</h2>
+            <p class="subtitle">Indicadores calculados sobre tus comprobantes emitidos y cobrados.</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="card card-highlight">
+            <div class="kpi-label">Cuentas por cobrar</div>
+            <div class="kpi-value" id="kpi-receivable">US$ 0,00</div>
+            <div class="kpi-meta" id="kpi-receivable-meta">Cargando comprobantes…</div>
+          </article>
+          <article class="card">
+            <div class="kpi-label">Total cobrado</div>
+            <div class="kpi-value" id="kpi-collected">US$ 0,00</div>
+            <div class="kpi-meta" id="kpi-collected-meta">Facturas pagadas</div>
+          </article>
+          <article class="card">
+            <div class="kpi-label">IVA débito fiscal</div>
+            <div class="kpi-value" id="kpi-iva">US$ 0,00</div>
+            <div class="kpi-meta">Acumulado para declaración</div>
+          </article>
+          <article class="card">
+            <div class="kpi-label">IGTF recaudado (3 %)</div>
+            <div class="kpi-value" id="kpi-igtf">US$ 0,00</div>
+            <div class="kpi-meta">Pagos en moneda extranjera</div>
+          </article>
+        </div>
+
+        <div class="dashboard-split">
+          <section class="card" aria-labelledby="recent-title">
+            <div class="spark-header">
+              <h3 id="recent-title">Facturas recientes</h3>
+              <a class="btn btn-outline btn-sm" href="./listado.html">Ver todas</a>
+            </div>
+            <div id="recent-list"></div>
+          </section>
+
+          <section class="card" aria-labelledby="chart-title">
+            <div class="spark-header">
+              <h3 id="chart-title">Evolución semestral (US$)</h3>
+              <strong class="num" id="spark-readout">Nov 2026</strong>
+            </div>
+            <p class="kpi-meta" style="margin: 0">
+              Pasa el cursor o navega con <code>Tab</code> sobre cada mes para inspeccionar el monto facturado.
+            </p>
+            <div class="spark-bars" id="spark-bars" role="group" aria-label="Facturación de los últimos seis meses"></div>
+          </section>
+        </div>
+      </section>
     </main>
-    <footer></footer>
+
+    <footer class="site-footer">
+      <span><strong>Ávila Factura</strong> · Recreación funcional con marca propia (Sprint 1 · H1.2)</span>
+      <span>Comercializadora Ávila Norte, C.A. · RIF J-41290874-3</span>
+    </footer>
+
+    <div class="toast-banner" id="toast" role="status" aria-live="polite" hidden></div>
     <script src="./main.js"></script>
   </body>
 </html>
