@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Listado de facturas emitidas, filtros por estado, exportación de libro de ventas en CSV y directorio de clientes."
+    />
+    <title>Ávila Factura · Listado de Facturas y Clientes</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f5132'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='14'%3EAF%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+    <header class="site-header">
+      <div class="topbar">
+        <a class="brand" href="./index.html" aria-label="Ávila Factura, ir al inicio">
+          <span class="brand-mark" aria-hidden="true">AF</span>
+          <span class="brand-text">
+            <b>Ávila Factura</b>
+            <small>Comercializadora Ávila Norte, C.A.</small>
+          </span>
+        </a>
+
+        <nav class="main-nav" aria-label="Navegación principal">
+          <a href="./index.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="8" height="9" rx="2" />
+              <rect x="13" y="3" width="8" height="5" rx="2" />
+              <rect x="13" y="10" width="8" height="11" rx="2" />
+              <rect x="3" y="14" width="8" height="7" rx="2" />
+            </svg>
+            <span>Inicio</span>
+          </a>
+          <a href="./listado.html" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 3h9l4 4v14l-3-2-3 2-3-2-3 2-3-2V5a2 2 0 0 1 2-2z" />
+              <path d="M8 10h8M8 14h6" />
+            </svg>
+            <span>Facturas</span>
+          </a>
+          <a href="./detalle.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Emitir / Detalle</span>
+          </a>
+        </nav>
+
+        <a class="btn btn-sm" href="./detalle.html?id=nueva">+ Nueva factura</a>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">Control de facturación</span>
+          <h1>Facturas y libro de ventas</h1>
+          <p class="subtitle" id="list-count">Cargando comprobantes…</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <button type="button" class="btn btn-secondary" id="btn-export-csv">Exportar libro de ventas (CSV)</button>
+          <a class="btn" href="./detalle.html?id=nueva">+ Emitir factura</a>
+        </div>
+      </div>
+
+      <section aria-label="Filtros y búsqueda de facturas">
+        <div class="toolbar">
+          <div class="filter-tabs" role="group" aria-label="Filtrar por estado de factura">
+            <button type="button" class="filter-btn" data-status="todas" aria-pressed="true">Todas</button>
+            <button type="button" class="filter-btn" data-status="borrador" aria-pressed="false">◌ Borradores</button>
+            <button type="button" class="filter-btn" data-status="emitida" aria-pressed="false">● Emitidas</button>
+            <button type="button" class="filter-btn" data-status="vencida" aria-pressed="false">▲ Vencidas</button>
+            <button type="button" class="filter-btn" data-status="pagada" aria-pressed="false">✓ Pagadas</button>
+            <button type="button" class="filter-btn" data-status="anulada" aria-pressed="false">✕ Anuladas</button>
+          </div>
+
+          <div class="search-box">
+            <label for="search-invoices" style="font-weight: 700; font-size: 13px; color: #4a5851">Buscar:</label>
+            <input
+              id="search-invoices"
+              type="search"
+              placeholder="Cliente, RIF o N.° FAC-000004…"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="invoice-list" id="invoices-container"></div>
+      </section>
+
+      <section style="margin-top: 38px" aria-labelledby="clients-heading">
+        <div class="page-head" style="margin-bottom: 12px">
+          <div>
+            <h2 id="clients-heading">Directorio fiscal de clientes</h2>
+            <p class="subtitle">Clientes disponibles al emitir un comprobante.</p>
+          </div>
+        </div>
+
+        <div class="clients-grid" id="clients-container"></div>
+
+        <form class="form-section" id="new-client-form" style="margin-top: 18px" aria-labelledby="add-client-title">
+          <h3 id="add-client-title">Registrar nuevo cliente</h3>
+          <div class="field-grid">
+            <div class="field">
+              <label for="nc-name">Razón social o nombre completo</label>
+              <input id="nc-name" type="text" required placeholder="Ej. Ferretería El Rosal, C.A." />
+            </div>
+            <div class="field">
+              <label for="nc-rif">RIF o Cédula</label>
+              <input id="nc-rif" type="text" required placeholder="Ej. J-40881234-9" />
+            </div>
+            <div class="field">
+              <label for="nc-address">Domicilio fiscal</label>
+              <input id="nc-address" type="text" placeholder="Ej. Av. Tamanaco, El Rosal, Caracas" />
+            </div>
+            <div class="field">
+              <label for="nc-email">Correo electrónico</label>
+              <input id="nc-email" type="email" placeholder="administracion@empresa.ve" />
+            </div>
+          </div>
+          <div class="action-bar">
+            <button type="submit" class="btn btn-sm">Guardar cliente</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span><strong>Ávila Factura</strong> · Listado y Libro de Ventas (Sprint 1 · H1.2)</span>
+      <span>Comercializadora Ávila Norte, C.A. · RIF J-41290874-3</span>
+    </footer>
+
+    <div class="toast-banner" id="toast" role="status" aria-live="polite" hidden></div>
+    <script src="./main.js"></script>
+  </body>
+</html>
