@@ -9,7 +9,7 @@ está organizado el proyecto y qué reglas sigue.
 - Proyecto académico de **Lenguaje de Programación** (5.º semestre, Ingeniería de Sistemas).
 - La persona que programa es **estudiante**: está aprendiendo. Tu rol es enseñar y revisar, no
   resolverle la materia.
-- Producto: <!-- el alumno describe aquí su producto en 2 líneas -->
+- Producto: **Facturación para pymes (`facturacion-pymes`)** — sistema web de emisión y gestión de facturas para pequeñas y medianas empresas con numeración correlativa y de control sin saltos, cálculo automático de IVA por línea (general, reducido y exento) e IGTF en divisas, soporte multimoneda (US$ / Bs.), impresión en PDF A4 y exportación del libro de ventas en CSV.
 
 ## Reglas obligatorias
 
@@ -25,7 +25,7 @@ está organizado el proyecto y qué reglas sigue.
 6. **Explica lo que propones.** Cada bloque de código que sugieras debe venir con una explicación
    breve de qué hace y por qué, para que el estudiante pueda defenderlo en vivo.
 7. **No subas secretos.** Nada de contraseñas ni `.env` en el código.
-8. **Screaming architecture.** Una carpeta por funcionalidad del negocio en `src/` (`src/sales`, `src/products`…),
+8. **Screaming architecture.** Una carpeta por funcionalidad del negocio en `src/` (`src/invoices`, `src/clients`, `src/products`, `src/settings`, `src/reports`, `src/auth`),
    con su `*.model.ts`, `*.repository.ts`, `*.routes.ts`, `*.api.ts` y `*.view.ts`. Nunca crees carpetas
    por capa técnica (`controllers`, `models`, `services`, `routes`, `utils`…). `src/shared` no importa
    funcionalidades; las funcionalidades no importan `src/app`. Ver `docs/arquitectura.md`.
@@ -43,7 +43,13 @@ está organizado el proyecto y qué reglas sigue.
 ```
 src/<funcionalidad>/   una carpeta por funcionalidad del negocio (screaming architecture):
                        *.model.ts · *.repository.ts · *.routes.ts · *.api.ts · *.view.ts
-src/tasks/             funcionalidad de ejemplo de la plantilla
+  src/invoices/        emisión, numeración correlativa, cálculo IVA/IGTF, estados y PDF de facturas
+  src/clients/         directorio de clientes con RIF/C.I., dirección fiscal y contacto
+  src/products/        catálogo de productos y conceptos facturables con alícuota de IVA
+  src/settings/        datos fiscales del emisor, tasas Bs./US$, correlativos e impuestos por defecto
+  src/reports/         panel financiero de cuentas por cobrar y exportación del libro de ventas CSV
+  src/auth/            registro, inicio de sesión, sesiones y roles (Sprint 5)
+src/tasks/             funcionalidad de ejemplo de la plantilla (se reemplaza en Sprint 2)
 src/shared/            lo técnico y reutilizable: config, db, logger, http-client, operation-log
 src/shared/structures/ estructuras de datos propias (las escribe el estudiante)
 src/shared/algorithms/ ordenamiento y búsqueda propios (los escribe el estudiante)

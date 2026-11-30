@@ -1,7 +1,7 @@
 {
-  "name": "mi-producto",
+  "name": "facturacion-pymes",
   "version": "0.1.0",
-  "description": "Proyecto de Lenguaje de Programación · cambia este texto por la descripción de tu producto",
+  "description": "Sistema de facturación para pymes con numeración correlativa, IVA por línea, IGTF, multimoneda (USD/VES) y libro de ventas",
   "private": true,
   "type": "module",
   "engines": {
