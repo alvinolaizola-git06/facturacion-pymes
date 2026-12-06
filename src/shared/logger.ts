@@ -1,7 +1,7 @@
-// Registro mínimo. `debug` solo escribe cuando DEBUG=true (historia H2.2).
-// En producción no debe aparecer ningún mensaje de depuración.
-
-const debugEnabled = process.env.DEBUG === 'true';
+// Registro estructurado mínimo (historia H2.2).
+// Analogía con #ifdef DEBUG en C: `logger.debug` verifica `isDebugActive()` y en
+// producción (NODE_ENV === 'production') no imprime absolutamente ningún mensaje DEBUG.
+import { isDebugActive } from './config.ts';
 
 function stamp(): string {
   return new Date().toISOString();
@@ -15,6 +15,8 @@ export const logger = {
     console.error(`${stamp()} ERROR ${message}`, error ?? '');
   },
   debug(message: string): void {
-    if (debugEnabled) console.log(`${stamp()} DEBUG ${message}`);
+    if (isDebugActive(process.env)) {
+      console.log(`${stamp()} DEBUG ${message}`);
+    }
   },
 };
