@@ -81,9 +81,9 @@ Lo que NO se construirá en este semestre:
 - **Rendimiento y escalabilidad:** Operación fluida con 10.000 registros de prueba en búsquedas (< 100 ms), ordenamientos y generación del libro de ventas.
 - **Precisión monetaria:** Cálculos ejecutados en centavos enteros (`BIGINT` / enteros) para evitar discrepancias de punto flotante entre líneas, IVA, IGTF y total.
 
-## 8. Modelo de datos inicial
+## 8. Modelo de datos inicial (H10.1 · Aprobado para PostgreSQL 17)
 
-El modelo entidad-relación cuenta con **7 tablas** en PostgreSQL, relaciones uno a muchos (`users → invoices`, `clients → invoices`, `invoices → invoice_lines`, `products → invoice_lines`) y una relación **muchos a muchos** entre facturas y etiquetas contables (`invoices ↔ tags` a través de `invoice_tags`):
+El modelo entidad-relación definitivo en PostgreSQL 17 consta de **8 tablas** del dominio (`company_settings`, `users`, `clients`, `products`, `invoices`, `invoice_lines`, `tags` e `invoice_tags`), con relaciones uno a muchos (`users → invoices`, `clients → invoices`, `invoices → invoice_lines`, `products → invoice_lines`) y una relación **muchos a muchos** entre facturas y etiquetas contables (`invoices ↔ tags` a través de la tabla puente `invoice_tags`):
 
 ```mermaid
 erDiagram
