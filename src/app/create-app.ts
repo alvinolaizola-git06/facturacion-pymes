@@ -1,3 +1,5 @@
+// Arma la aplicación Express conectando todas las funcionalidades del negocio
+// organizadas mediante Screaming Architecture (historias H2.1 y H5.1).
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import express, { type ErrorRequestHandler } from 'express';
@@ -14,8 +16,6 @@ import { createSettingsRepository } from '../settings/settings.repository.ts';
 import { createSettingsRouter } from '../settings/settings.routes.ts';
 import type { Pool } from '../shared/db.ts';
 import { logger } from '../shared/logger.ts';
-import { createTaskRepository } from '../tasks/task.repository.ts';
-import { createTaskRouter } from '../tasks/task.routes.ts';
 
 const webDist = path.resolve(import.meta.dirname, '../../dist/web');
 
@@ -43,7 +43,7 @@ export function createApp({ pool }: { pool: Pool }) {
     res.json({ status: 'ok' });
   });
 
-  app.use('/api/tasks', createTaskRouter(createTaskRepository(pool)));
+  // Rutas por funcionalidad del negocio (Screaming Architecture)
   app.use('/api/invoices', createInvoiceRouter(createInvoiceRepository(pool)));
   app.use('/api/clients', createClientRouter(createClientRepository(pool)));
   app.use('/api/products', createProductRouter(createProductRepository(pool)));

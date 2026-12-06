@@ -3,38 +3,127 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Mi producto · proyecto de Lenguaje de Programación" />
-    <title>Mi producto</title>
+    <meta
+      name="description"
+      content="Ávila Factura · Sistema de facturación para pymes con PostgreSQL, numeración correlativa, IVA por alícuota e IGTF"
+    />
+    <title>Ávila Factura · Facturación para pymes</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <header class="site-header">
-      <h1>Mi producto</h1>
-      <p>Plantilla de ejemplo. Reemplaza esta pantalla por la de tu producto.</p>
+      <div class="brand-row">
+        <span class="brand-badge" aria-hidden="true">AF</span>
+        <div>
+          <h1>Ávila Factura · Facturación para pymes</h1>
+          <p>Numeración correlativa, IVA por alícuota (16 %, 8 %, exento) e IGTF sobre PostgreSQL.</p>
+        </div>
+      </div>
     </header>
 
     <main>
-      <section aria-labelledby="new-task-title">
-        <h2 id="new-task-title">Nueva tarea</h2>
-        <form id="task-form" novalidate>
-          <label for="task-title">Título</label>
-          <div class="row">
-            <input id="task-title" name="title" type="text" maxlength="120" required autocomplete="off" />
-            <button type="submit">Agregar</button>
+      <section class="kpi-grid" aria-label="Indicadores financieros">
+        <article class="kpi-card highlight">
+          <span>Por cobrar (USD)</span>
+          <strong id="kpi-receivable">US$ 0,00</strong>
+        </article>
+        <article class="kpi-card">
+          <span>Cobrado (USD)</span>
+          <strong id="kpi-collected">US$ 0,00</strong>
+        </article>
+        <article class="kpi-card">
+          <span>IVA débito fiscal</span>
+          <strong id="kpi-iva">US$ 0,00</strong>
+        </article>
+        <article class="kpi-card">
+          <span>IGTF recaudado (3 %)</span>
+          <strong id="kpi-igtf">US$ 0,00</strong>
+        </article>
+      </section>
+
+      <section class="card" aria-labelledby="new-invoice-title">
+        <h2 id="new-invoice-title">Emitir factura</h2>
+        <form id="invoice-form" novalidate>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="inv-client">Cliente</label>
+              <select id="inv-client" name="clientId"></select>
+            </div>
+
+            <div class="field full">
+              <label for="inv-desc">Descripción del concepto</label>
+              <input
+                id="inv-desc"
+                name="description"
+                type="text"
+                maxlength="240"
+                placeholder="Ej. Consultoría fiscal mensual"
+                required
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field">
+              <label for="inv-qty">Cantidad</label>
+              <input id="inv-qty" name="quantity" type="number" min="1" step="1" value="1" />
+            </div>
+
+            <div class="field">
+              <label for="inv-price">Precio unitario</label>
+              <input id="inv-price" name="price" type="number" min="0" step="0.01" value="100" />
+            </div>
+
+            <div class="field">
+              <label for="inv-iva">Alícuota IVA</label>
+              <select id="inv-iva" name="ivaRate">
+                <option value="16">General 16 %</option>
+                <option value="8">Reducido 8 %</option>
+                <option value="0">Exento 0 %</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="inv-currency">Moneda</label>
+              <select id="inv-currency" name="currency">
+                <option value="USD">US$ · Dólares</option>
+                <option value="VES">Bs. · Bolívares</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="inv-status">Acción</label>
+              <select id="inv-status" name="status">
+                <option value="emitida">Emitir con correlativo</option>
+                <option value="borrador">Guardar borrador</option>
+              </select>
+            </div>
+
+            <div class="field checkbox-field">
+              <input id="inv-igtf" name="igtfEnabled" type="checkbox" checked />
+              <label for="inv-igtf">Aplicar IGTF (3 % divisas)</label>
+            </div>
+          </div>
+
+          <div class="submit-bar">
+            <div>
+              <span>Total estimado con impuestos: </span>
+              <strong id="preview-total">US$ 119,48</strong>
+            </div>
+            <button type="submit" class="btn-primary">Registrar factura</button>
           </div>
           <p id="form-error" class="error" role="alert"></p>
         </form>
       </section>
 
-      <section aria-labelledby="list-title">
-        <h2 id="list-title">Tareas <span id="task-count" class="count"></span></h2>
-        <ul id="task-list" class="task-list"></ul>
-        <p id="empty-state" class="muted" hidden>Todavía no hay tareas.</p>
+      <section class="card" aria-labelledby="list-title">
+        <h2 id="list-title">Comprobantes recientes <span id="invoice-count" class="count"></span></h2>
+        <ul id="invoice-list" class="invoice-list"></ul>
+        <p id="empty-state" class="muted" hidden>Todavía no hay facturas registradas.</p>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p>Lenguaje de Programación · 2026</p>
+      <p>Ávila Factura · Proyecto n.º 37 · Lenguaje de Programación 2026</p>
     </footer>
 
     <script type="module" src="./main.ts"></script>
