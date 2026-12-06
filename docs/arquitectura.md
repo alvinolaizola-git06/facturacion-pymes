@@ -1,87 +1,72 @@
-# Arquitectura · Screaming architecture
+# Arquitectura · Screaming Architecture (`Facturación para pymes`)
 
-Este proyecto usa **screaming architecture** (arquitectura que grita): al abrir `src/` se entiende
-**de qué trata el producto**, no con qué tecnología está hecho. Cada carpeta de primer nivel es una
-**funcionalidad del negocio**, y cada funcionalidad contiene todo lo suyo: modelo, SQL, API y pantalla.
+Este proyecto aplica **Screaming Architecture** (arquitectura que grita, historia H2.1): al abrir `src/` se entiende de inmediato que el sistema es un **facturador fiscal para pymes** (*facturas, clientes, productos, ajustes fiscales, reportes tributarios y autenticación*), sin carpetas por capa técnica (`controllers`, `models` o `services`).
 
-> El término viene de Robert C. Martin: así como el plano de una casa "grita" *cocina*, *dormitorio*,
-> *baño*, la estructura de un sistema debe gritar *ventas*, *inventario*, *clientes*, no
-> *controllers*, *models*, *services*.
-
-## Estructura
+## Estructura real del proyecto
 
 ```
 src/
-├── tasks/                  ← FUNCIONALIDAD de ejemplo: reemplázala por las tuyas
-│   ├── task.model.ts       tipos + validación Zod (los usan la API y el frontend)
-│   ├── task.repository.ts  SQL escrito a mano y parametrizado
-│   ├── task.routes.ts      endpoints HTTP de la funcionalidad
-│   ├── task.api.ts         llamadas del frontend a esos endpoints
-│   └── task.view.ts        pantalla (DOM)
-├── shared/                 ← lo técnico y reutilizable, sin reglas de ningún negocio
-│   ├── config.ts  db.ts  logger.ts  http-client.ts  operation-log.ts
-│   ├── structures/         tus estructuras de datos (E3): pila, lista, cola, tabla hash
-│   └── algorithms/         tus algoritmos (E4): ordenamiento, búsqueda, benchmark
-└── app/                    ← arranque: conecta las funcionalidades
-    ├── server.ts           arranca la API y maneja las señales (SIGINT, SIGTERM)
-    ├── create-app.ts       monta las rutas de cada funcionalidad
-    └── web/                index.html, main.ts (arranca las pantallas), styles.css
+├── invoices/                   ← ENTIDAD PRINCIPAL: emisión, correlativos, IVA/IGTF y estados
+│   ├── invoice.model.ts        tipos estrictos, esquemas Zod y cálculo exacto en centavos
+│   ├── invoice.repository.ts   SQL escrito a mano, parametrizado ($1, $2…) y transaccional
+│   ├── invoice.routes.ts       API REST CRUD (/api/invoices: GET, POST, PUT, DELETE)
+│   ├── invoice.api.ts          cliente HTTP tipado compartido con el frontend
+│   └── invoice.view.ts         interfaz DOM segura (textContent) con vista previa en vivo
+├── clients/                    ← Directorio fiscal de receptores (RIF, domicilio, contacto)
+│   ├── client.model.ts
+│   ├── client.repository.ts
+│   ├── client.routes.ts
+│   └── client.api.ts
+├── products/                   ← Catálogo de bienes y servicios con alícuota IVA (16%, 8%, 0%)
+│   ├── product.model.ts
+│   ├── product.repository.ts
+│   └── product.routes.ts
+├── settings/                   ← Datos del emisor, prefijos, correlativos, IGTF y tasa Bs./US$
+│   ├── settings.model.ts
+│   ├── settings.repository.ts
+│   └── settings.routes.ts
+├── reports/                    ← Indicadores de cuentas por cobrar, IVA débito fiscal e IGTF
+│   ├── report.model.ts
+│   ├── report.repository.ts
+│   └── report.routes.ts
+├── auth/                       ← Usuarios y roles (admin / contador)
+│   └── auth.model.ts
+├── shared/                     ← Infraestructura reutilizable sin reglas de negocio
+│   ├── config.ts               variables de entorno y modo DEBUG (H2.2)
+│   ├── db.ts                   pool de conexiones PostgreSQL (pg)
+│   ├── logger.ts               registro que silencia DEBUG en NODE_ENV=production
+│   ├── http-client.ts          fetch tipado hacia /api
+│   ├── operation-log.ts        log de operaciones con descriptores (Sprint 3)
+│   ├── structures/             estructuras de datos propias escritas a mano (E3)
+│   └── algorithms/             algoritmos de ordenamiento y búsqueda propios (E4)
+└── app/                        ← Punto de ensamblaje y entrega web
+    ├── server.ts               arranque HTTP y cierre ordenado (SIGINT / SIGTERM)
+    ├── create-app.ts           monta /api/invoices, /api/clients, /api/products, /api/settings, /api/reports
+    └── web/                    index.html, main.ts y styles.css empaquetados con Vite
 ```
 
-## Cómo se ve en un producto real
-
-Ejemplo, proyecto 1 · *Punto de venta para bodega*:
-
-```
-src/
-├── products/      catálogo, código de barras, precios
-├── inventory/     existencias, entradas, ajustes
-├── sales/         venta, carrito, deshacer (usa shared/structures/stack.ts)
-├── customers/     clientes y su historial
-├── reports/       reporte de ventas con JOIN y gráfico en Canvas
-├── auth/          registro, inicio de sesión y roles
-├── shared/
-└── app/
-```
-
-Sin leer una línea de código se sabe que es un sistema de ventas. Con capas técnicas
-(`controllers/`, `models/`, `services/`) podría ser cualquier cosa.
-
-## Reglas
-
-| Regla | Por qué |
-| --- | --- |
-| Una carpeta por funcionalidad, con nombre del negocio en inglés y en plural (`sales`, `appointments`) | La estructura cuenta qué hace el producto |
-| Cada funcionalidad tiene su `*.model.ts` | Sus tipos son el contrato entre API, base de datos y pantalla |
-| Prohibidas en `src/` las carpetas por capa técnica: `controllers`, `models`, `services`, `routes`, `views`, `utils`, `lib`, `server`, `web`… | Repartirían una funcionalidad en cinco lugares |
-| `shared/` no importa nada de ninguna funcionalidad | Lo compartido no puede depender del negocio |
-| Las funcionalidades no importan nada de `app/` | `app/` conecta las funcionalidades, no al revés |
-| Una funcionalidad puede usar otra solo a través de su `*.model.ts` o su repositorio | Así el acoplamiento se ve y se controla |
-| Las migraciones viven en `db/migrations/` | PostgreSQL necesita un único orden de migraciones |
-
-`tests/unit/architecture.test.ts` comprueba estas reglas en cada `npm test` y en la CI. Si alguien crea
-`src/controllers/`, la CI queda en rojo.
-
-## Cómo agregar una funcionalidad nueva
-
-1. Crea la carpeta: `src/sales/`.
-2. `sale.model.ts`: tipos y esquema Zod.
-3. Migración `db/migrations/00N_sales.sql` con sus tablas.
-4. `sale.repository.ts`: el SQL.
-5. `sale.routes.ts`: los endpoints. Móntalos en `src/app/create-app.ts`: `app.use('/api/sales', …)`.
-6. `sale.api.ts` y `sale.view.ts`: la pantalla. Arráncala en `src/app/web/main.ts`.
-7. Pruebas en `tests/integration/sales.api.test.ts`.
-
-## Diagrama
+## Flujo de datos y empaquetado de producción (H2.3)
 
 ```mermaid
 flowchart LR
-  U[Navegador] -->|HTTP| W[app/web<br/>main.ts]
-  W --> V[funcionalidad/*.view.ts<br/>*.api.ts]
-  V -->|fetch /api| R[funcionalidad/*.routes.ts]
-  R --> P[funcionalidad/*.repository.ts]
-  P -->|SQL parametrizado| D[(PostgreSQL)]
-  R -. usa .-> S[shared/<br/>structures · algorithms · logger]
+  B["Navegador (Usuario)"] -->|HTML + JS empaquetado| W["src/app/web/main.ts"]
+  W --> V["src/invoices/invoice.view.ts<br/>invoice.api.ts"]
+  V -->|JSON HTTP /api/*| R["Express create-app.ts<br/>*.routes.ts + Zod"]
+  R --> P["*.repository.ts<br/>SQL parametrizado"]
+  P -->|Transacciones BEGIN/COMMIT| DB[("PostgreSQL 17<br/>8 tablas")]
+  R -. usa .-> SH["src/shared/<br/>config · logger · structures · algorithms"]
 ```
 
-Actualiza esta sección con las funcionalidades de tu producto (historia H2.1).
+### Qué hace Vite durante `npm run build` (H2.3)
+
+Cuando se ejecuta `npm run build` (en local o en GitHub Actions):
+1. **Resolución y transpilación de TypeScript:** Vite toma `src/app/web/index.html` como punto de entrada, sigue el grafo de módulos ES (`main.ts` → `invoice.view.ts` → `invoice.api.ts` → `invoice.model.ts`) y elimina las anotaciones de tipos TypeScript para producir JavaScript estándar compatible con el navegador.
+2. **Empaquetado (*bundling*) y *tree-shaking*:** Agrupa los módulos importados (incluyendo solo las funciones usadas de `zod` y del código propio) en pocos archivos optimizados para evitar decenas de peticiones HTTP en cascada.
+3. **Minificación y *cache-busting* en `dist/web/`:** Comprime el JS y el CSS eliminando espacios/comentarios y agrega un *hash* de contenido al nombre de cada archivo (`assets/index-<hash>.js`, `assets/index-<hash>.css`), permitiendo que `src/app/create-app.ts` sirva `dist/web` directamente en producción con caché segura.
+
+## Reglas verificadas automáticamente (`tests/unit/architecture.test.ts`)
+
+1. En `src/` no existen carpetas técnicas (`controllers`, `models`, `services`, `routes`, `views`, `utils`…).
+2. Cada carpeta de negocio define su contrato compartido en `*.model.ts`.
+3. `src/shared/` no importa nada de ninguna funcionalidad del negocio.
+4. Ninguna funcionalidad importa archivos de `src/app/`.
