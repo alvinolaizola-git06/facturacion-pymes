@@ -5,7 +5,18 @@ import type { Client } from '../clients/client.model.ts';
 import { request } from '../shared/http-client.ts';
 import type { BillingSummary } from '../reports/report.model.ts';
 import { invoiceApi } from './invoice.api.ts';
+import { UndoRedoHistory } from './invoice-history.ts';
 import { calculateInvoiceTotals, type Invoice } from './invoice.model.ts';
+
+type DraftSnapshot = {
+  description: string;
+  qty: string;
+  price: string;
+  iva: string;
+  currency: string;
+  igtf: boolean;
+  status: string;
+};
 
 function byId<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -41,6 +52,43 @@ export function startInvoiceView(): void {
   const kpiCollected = byId<HTMLElement>('kpi-collected');
   const kpiIva = byId<HTMLElement>('kpi-iva');
   const kpiIgtf = byId<HTMLElement>('kpi-igtf');
+  const undoBtn = byId<HTMLButtonElement>('btn-undo');
+  const redoBtn = byId<HTMLButtonElement>('btn-redo');
+  const csvInput = byId<HTMLInputElement>('csv-import-input');
+
+  const readDraft = (): DraftSnapshot => ({
+    description: descInput.value,
+    qty: qtyInput.value,
+    price: priceInput.value,
+    iva: ivaSelect.value,
+    currency: currencySelect.value,
+    igtf: igtfCheck.checked,
+    status: statusSelect.value,
+  });
+
+  const applyDraft = (snap: DraftSnapshot): void => {
+    descInput.value = snap.description;
+    qtyInput.value = snap.qty;
+    priceInput.value = snap.price;
+    ivaSelect.value = snap.iva;
+    currencySelect.value = snap.currency;
+    igtfCheck.checked = snap.igtf;
+    statusSelect.value = snap.status;
+    updateLivePreview();
+    syncHistoryButtons();
+  };
+
+  const history = new UndoRedoHistory<DraftSnapshot>(readDraft());
+
+  function syncHistoryButtons(): void {
+    undoBtn.disabled = !history.canUndo;
+    redoBtn.disabled = !history.canRedo;
+  }
+
+  function recordDraftChange(): void {
+    history.record(readDraft());
+    syncHistoryButtons();
+  }
 
   let clients: Client[] = [];
   let invoices: Invoice[] = [];
@@ -181,8 +229,57 @@ export function startInvoiceView(): void {
 
   for (const el of [descInput, qtyInput, priceInput, ivaSelect, currencySelect, igtfCheck]) {
     el.addEventListener('input', updateLivePreview);
-    el.addEventListener('change', updateLivePreview);
+    el.addEventListener('change', () => {
+      updateLivePreview();
+      recordDraftChange();
+    });
   }
+
+  undoBtn.addEventListener('click', () => {
+    const prev = history.undo();
+    if (prev) applyDraft(prev);
+  });
+
+  redoBtn.addEventListener('click', () => {
+    const next = history.redo();
+    if (next) applyDraft(next);
+  });
+
+  window.addEventListener('keydown', (event) => {
+    const mod = event.ctrlKey || event.metaKey;
+    if (!mod) return;
+    if (event.key.toLowerCase() === 'z' && !event.shiftKey) {
+      const prev = history.undo();
+      if (prev) {
+        event.preventDefault();
+        applyDraft(prev);
+      }
+    } else if (event.key.toLowerCase() === 'y' || (event.key.toLowerCase() === 'z' && event.shiftKey)) {
+      const next = history.redo();
+      if (next) {
+        event.preventDefault();
+        applyDraft(next);
+      }
+    }
+  });
+
+  csvInput.addEventListener('change', async () => {
+    const file = csvInput.files?.[0];
+    if (!file) return;
+    formError.textContent = '';
+    try {
+      const text = await file.text();
+      await request<{ imported: number }>('/invoices/import.csv', {
+        method: 'POST',
+        body: JSON.stringify({ csv: text }),
+      });
+      await refreshAll();
+    } catch (error) {
+      formError.textContent = error instanceof Error ? error.message : 'No se pudo importar el archivo CSV';
+    } finally {
+      csvInput.value = '';
+    }
+  });
 
   currencySelect.addEventListener('change', () => {
     igtfCheck.checked = currencySelect.value === 'USD';
