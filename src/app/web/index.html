@@ -109,14 +109,27 @@
               <span>Total estimado con impuestos: </span>
               <strong id="preview-total">US$ 119,48</strong>
             </div>
-            <button type="submit" class="btn-primary">Registrar factura</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button type="button" id="btn-undo" class="btn-secondary" title="Deshacer (Ctrl+Z)" disabled>Deshacer</button>
+              <button type="button" id="btn-redo" class="btn-secondary" title="Rehacer (Ctrl+Y)" disabled>Rehacer</button>
+              <button type="submit" class="btn-primary">Registrar factura</button>
+            </div>
           </div>
           <p id="form-error" class="error" role="alert"></p>
         </form>
       </section>
 
       <section class="card" aria-labelledby="list-title">
-        <h2 id="list-title">Comprobantes recientes <span id="invoice-count" class="count"></span></h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+          <h2 id="list-title" style="margin:0">Comprobantes recientes <span id="invoice-count" class="count"></span></h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <a class="btn-secondary" href="/api/invoices/export.csv" download="libro-ventas.csv" style="display:inline-flex;align-items:center;text-decoration:none">Exportar CSV</a>
+            <label class="btn-secondary" style="display:inline-flex;align-items:center;cursor:pointer">
+              Importar CSV
+              <input id="csv-import-input" type="file" accept=".csv,text/csv" hidden />
+            </label>
+          </div>
+        </div>
         <ul id="invoice-list" class="invoice-list"></ul>
         <p id="empty-state" class="muted" hidden>Todavía no hay facturas registradas.</p>
       </section>
