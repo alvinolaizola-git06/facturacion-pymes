@@ -16,6 +16,7 @@ import { createSettingsRepository } from '../settings/settings.repository.ts';
 import { createSettingsRouter } from '../settings/settings.routes.ts';
 import type { Pool } from '../shared/db.ts';
 import { logger } from '../shared/logger.ts';
+import type { OperationLog } from '../shared/operation-log.ts';
 
 const webDist = path.resolve(import.meta.dirname, '../../dist/web');
 
@@ -28,10 +29,10 @@ const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   res.status(500).json({ error: 'Error interno del servidor' });
 };
 
-export function createApp({ pool }: { pool: Pool }) {
+export function createApp({ pool, operationLog }: { pool: Pool; operationLog?: OperationLog }) {
   const app = express();
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '100kb' }));
+  app.use(express.json({ limit: '250kb' }));
 
   app.use((req, _res, next) => {
     logger.debug(`${req.method} ${req.url}`);
@@ -44,7 +45,7 @@ export function createApp({ pool }: { pool: Pool }) {
   });
 
   // Rutas por funcionalidad del negocio (Screaming Architecture)
-  app.use('/api/invoices', createInvoiceRouter(createInvoiceRepository(pool)));
+  app.use('/api/invoices', createInvoiceRouter(createInvoiceRepository(pool), operationLog));
   app.use('/api/clients', createClientRouter(createClientRepository(pool)));
   app.use('/api/products', createProductRouter(createProductRepository(pool)));
   app.use('/api/settings', createSettingsRouter(createSettingsRepository(pool)));
